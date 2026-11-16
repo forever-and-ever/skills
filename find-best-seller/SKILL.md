@@ -1,9 +1,9 @@
 ---
-name: shopping
-description: Find purchasable offers for an exact bill of materials and construct the lowest landed-cost feasible order plan, optionally subject to an arrive-by deadline. Use when Codex must source one or more specified products across manufacturers, retailers, specialist merchants, marketplaces, local pickup, open-box, refurbished, or second-hand listings; test coupons and cart thresholds; account for packs, bundles, shipping, taxes, duties, rebates, and delivery risk; or compare the cheapest, simplest, and deadline-safe baskets.
+name: find-best-seller
+description: Find purchasable offers for an exact bill of materials and construct the lowest landed-cost feasible order plan, optionally subject to an arrive-by deadline. Use when Codex must source one or more specified products across manufacturers, retailers, specialist merchants, marketplaces, local pickup, open-box, refurbished, or second-hand listings; test coupons and cart thresholds; account for packs, bundles, shipping, taxes, duties, rebates, and delivery risk; or compare the cheapest, simplest, and deadline-safe baskets. When the items themselves are still undecided, run a $shopping hunt first.
 ---
 
-# Shopping
+# Find Best Seller
 
 ## Mandate
 
