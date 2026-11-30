@@ -32,6 +32,7 @@ Repository-owned Codex skills.
 ## Doctrines
 
 - `affinity-doctrine`: keep throughput work out of benchmark CPU domains.
+- `draught`: give house web interfaces one look through the shared Draught stylesheet.
 - `style-doctrine`: load the universal code doctrine and the matching language addendum.
 - `product-doctrine`: govern software conduct on the user's system.
 - `ui-doctrine`: make every visible element earn its place.
