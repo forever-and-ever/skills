@@ -1,0 +1,6 @@
+interface:
+  display_name: "Papers"
+  short_description: "Find, retrieve, and read scholarly papers"
+  default_prompt: "Use $papers to find primary sources and check the relevant claims."
+policy:
+  allow_implicit_invocation: false
