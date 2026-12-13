@@ -17,6 +17,8 @@ Where the types leave a consequential obligation:
 
 Start with the simplest correct implementation. Optimize under the same law. Erase proof machinery from the runtime path. Respect the project's cost envelope; measure a plausible hot-path regression before trading performance for proof. Do not add a runtime mirror, dependency stack or general framework to verify a trivial change.
 
+When extracting a kernel or replacing examples with laws, read [kernelization and test demolition](references/kernels.md).
+
 Make recurring obligations part of the ordinary gate. Check that it reaches the intended production symbols and fails on a plausible bad edit in disposable isolation. Reject vacuous preconditions, silent exclusions, stubs, stale generated input and unreviewed new assumptions. Keep integration tests for the parts outside the proof.
 
 Report the guarantee, evidence and boundary. Distinguish a universal theorem, exhaustive checking within bounds, sampled tests and an unverified inference. Prefer a precise smaller claim to a large proof of the wrong program.
