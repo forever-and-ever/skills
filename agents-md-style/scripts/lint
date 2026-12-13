@@ -79,6 +79,16 @@ class Finding:
 class WorkTree:
     top: Path
 
+    def primary(self) -> Path:
+        """Sibling routes describe the project layout, not a linked checkout's parent."""
+        if (self.top / ".git").is_file():
+            common = git(
+                self.top, "rev-parse", "--path-format=absolute", "--git-common-dir"
+            )
+            if common and Path(common).name == ".git":
+                return Path(common).parent
+        return self.top
+
 
 @dataclass(frozen=True, slots=True)
 class Bare:
@@ -138,6 +148,7 @@ class References:
     """Resolution context for the paths, commands, and skills a file names (F8)."""
 
     base: Path
+    primary: Path
     skill_roots: tuple[Path, ...]
 
     def unresolved(self, line: str) -> Iterator[str]:
@@ -148,7 +159,8 @@ class References:
                 yield f"skill ${skill} not found"
         for span in CODE_SPAN.findall(line):
             token = next(iter(span.strip("`").split()), "")
-            if self.is_local(token) and not (self.base / token).exists():
+            base = self.primary if token.startswith("../") else self.base
+            if self.is_local(token) and not (base / token).exists():
                 yield f"path {token} not found"
 
     def is_local(self, token: str) -> bool:
@@ -178,14 +190,16 @@ def check(path: Path) -> Iterator[Finding]:
             if git(top, "check-ignore", "-q", str(path.absolute())) is None:
                 yield Finding(path, 0, Rule.P1, f"below repository root {display(top)}")
             return
-        case WorkTree(top):
-            references = References(directory, (SKILL_ROOT, top / ".agents" / "skills"))
+        case WorkTree(top) as tree:
+            references = References(
+                directory, tree.primary(), (SKILL_ROOT, top / ".agents" / "skills")
+            )
         case Bare():
             yield Finding(path, 0, Rule.P1, "inside a bare repository directory")
             return
         case Outside():
             yield from check_organizer(path, directory)
-            references = References(directory, (SKILL_ROOT,))
+            references = References(directory, directory, (SKILL_ROOT,))
     match Name(path.name):
         case Name.CLAUDE:
             yield from check_claude(path, directory)
