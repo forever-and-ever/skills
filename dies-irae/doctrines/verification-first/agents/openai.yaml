@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verification First"
+  short_description: "Prove contracts on the code that ships"
+  default_prompt: "Use $verification-first to prove a consequential property of this change on its production implementation."

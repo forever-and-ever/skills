@@ -11,6 +11,6 @@ Read [references/universal.md](references/universal.md) for all code. For Rust, 
 - Python: [references/python.md](references/python.md)
 - Java: [references/java.md](references/java.md)
 
-Load `$unit-test-doctrine` whenever unit tests may be added, changed, reviewed, or deleted. Write comments, documentation, and commit messages under `$vox-nihili`.
+Load `$verification-first` for deterministic code changes and reviews. Load `$unit-test-doctrine` whenever unit tests may be added, changed, reviewed, or deleted. Write comments, documentation, and commit messages under `$vox-nihili`.
 
 Explicit user or local project instructions override this doctrine; mention a conflict when it matters.
