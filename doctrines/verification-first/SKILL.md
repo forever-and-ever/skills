@@ -5,13 +5,20 @@ description: Verify consequential deterministic behavior on the implementation t
 
 # Verification first
 
-Build the theory before choosing a representation. Identify the failure that would matter most. Derive each component's contract from what the system owes its observers. A useful law rules out whole classes of wrong implementations. Include the positive obligation: denying everything, dropping everything or never completing must not pass for correctness.
+**Ontology → semantic objects → specifications → implementation.** Design from the top down. Prove from the leaves back up.
 
-For systems of interacting components, read [compositional refinement](references/refinement.md). Give each component a state abstraction, its assumptions and the guarantees it supplies to its neighbours. Prove that their actual handoffs satisfy the assumptions. Separate safety from progress.
+1. **Find the mathematical ontology.** If the implementation vanished, what would still exist? Name the objects, relations, operations and observers. Decide what makes two outcomes distinguishable, including under later use. Give one outcome the system owes its users and one it must forbid.
+2. **Formalize a hierarchy of meaning.** Start with the smallest shared vocabulary and its laws. Construct richer objects from simpler ones. Give each domain an explicit interpretation of the common theory. Prove a shared law once; prove that each interpretation satisfies its premises. Unify by meaning, not by similar data layouts.
+3. **Derive a hierarchy of specifications.** State the observable promise at the root, independently of any algorithm. Decompose it into local guarantees and the assumptions they discharge for one another. Prove that satisfying the children suffices for the parent. Cover failure, interference and progress where relevant. A proof that permits refusing every request is usually proving the wrong thing.
+4. **Derive the code.** Within the authorized scope, replace any representation, algorithm or subsystem that fights the theory. Diff size carries no weight. Preserve the promises and the evidence that could refute the replacement. Establish a correct baseline. Respect the resource envelope. Among designs with equally simple proof obligations, seek the fastest measured implementation on the relevant workloads.
 
-Keep one executable definition. State the law independently of the algorithm. Prefer a type or constructor that closes every path to the effect. Bind the evidence to the exact value, scope and lifetime it authorizes. Check deserialization, cancellation, stale work and other ways around the constructor.
+On a fresh repository, trace one consequential promise all the way down to the code that enforces it. Then reuse that structure for the next promise. For a local change the chain may take a sentence. For interacting components, read [compositional refinement](references/refinement.md).
 
-Compare designs under the same observable promises and resource limits. Minimize the independent facts needed to state the contract and prove the implementation meets it. Count obligations moved into callers, adapters, assumptions and trusted machinery. A shorter proof script alone earns nothing. A longer lemma can pay for itself by making future changes local.
+## Prove the implementation
+
+Keep one executable definition. Prefer a type or constructor that closes every path to the effect. Bind the evidence to the exact value, scope and lifetime it authorizes. Check deserialization, cancellation, stale work and other ways around the constructor.
+
+Judge proof simplicity by the independent facts needed, including those moved into callers, adapters and trusted machinery. A shorter script alone earns nothing. A longer lemma can pay for itself by making future changes local. If a resource constraint forces a more complicated proof, identify the measured need and isolate the extra obligation.
 
 Where the types leave a consequential obligation:
 
@@ -19,7 +26,7 @@ Where the types leave a consequential obligation:
 - For small protocols explore the actual transition function on a finite state space, including reordered results, failed effects and recovery. State the bounds. Exercise storage, transport and scheduling assumptions at their real boundaries.
 - For complicated optimization, consider proving a small checker for each result. Prove semantic equivalence separately from optimality; name the objective and candidate space. Measure machine performance.
 
-Start with the simplest correct implementation. Optimize under the same law. Erase proof machinery from the runtime path. Respect the project's cost envelope; measure a plausible hot-path regression before trading performance for proof. Do not add a runtime mirror, dependency stack or general framework to verify a trivial change.
+Erase proof machinery from the runtime path. Recheck the same laws after optimization. Do not add a runtime mirror, dependency stack or general framework to verify a trivial change.
 
 When extracting a kernel, composing proofs or replacing examples with laws, read [kernelization and test demolition](references/kernels.md).
 

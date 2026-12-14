@@ -4,6 +4,19 @@ Start with an observer. What can a client, another writer or a later recovery di
 
 Define a history as a sequence of observable events. Name the initial states, legal steps and permitted observations. A safety property must hold after every finite prefix. State separately which actions must be enabled and what must eventually happen under which assumptions. Trace inclusion alone admits a machine that stops.
 
+## From objects to obligations
+
+A semantic definition says what an object means. A specification says what a participant owes. A refinement proves how an implementation meets that obligation. Keep the three distinct.
+
+Consider sorting a file too large for memory:
+
+- **Objects.** Begin with finite sequences, concatenation and a total order on keys. Distinguish occurrences by their input positions, even when values are equal. A run represents a sequence from one contiguous input interval.
+- **Root promise.** Every input occurrence appears exactly once. Keys are nondecreasing. Equal keys retain input order. Empty output on nonempty input fails even though it is sorted.
+- **Decomposition.** Partition the input into adjacent intervals covering it exactly. Sort each run stably. Merge adjacent sorted runs, taking the earlier run first on ties. Prove the merge preserves all three clauses. Induction on the merge tree then gives the file-level guarantee. Merging by whichever run finished first needs a different proof.
+- **Representation.** Positions can be ghost data. An implementation can change buffer layout, vectorize comparisons or schedule independent merges concurrently without changing the root promise. Measure throughput at a fixed memory budget. Prove the buffers implement the same merge and account separately for short reads, write failures and publication.
+
+The object hierarchy need not match the module tree. The specification hierarchy need not be a tree at all: every merge can draw on the same sequence laws.
+
 ## Refine a representation
 
 Map concrete state to the facts the observer can distinguish. Prove that initialization establishes the map and that each concrete step preserves it. An internal step may leave the abstract state unchanged. For a deterministic update, prove:
