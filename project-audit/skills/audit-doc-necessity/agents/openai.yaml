@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentation Necessity Audit"
+  short_description: "Purge documentation that no longer earns existence"
+  default_prompt: "Use $audit-doc-necessity to perform a zero-based purge audit over this repository's documentation corpus."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentation Accuracy Audit"
+  short_description: "Reconcile durable documentation with reality"
+  default_prompt: "Use $audit-doc-accuracy to reconcile this project’s durable documentation and source-level API commentary with the current system."

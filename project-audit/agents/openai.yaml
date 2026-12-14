@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Audit"
+  short_description: "Convene the reviewers and compile their judgment"
+  default_prompt: "Use $project-audit to recover this case's charter, run the applicable reviewers in parallel and read-only, and compile their reports into one prioritized register."

@@ -88,6 +88,8 @@ Use whatever causal evidence best resolves the current uncertainty; no profiler,
 
 Pursue the largest credible reductions in authoritative end-to-end runtime first. Eliminating work, improving asymptotics, and choosing better representations come before narrower tuning when they dominate it.
 
+For a bottleneck with a small contract, ask which intermediate choices the caller cannot observe. Use `$audit-superoptimization` to identify search opportunities. Compare workload time, not instruction counts.
+
 This is an ordering principle, not a hierarchy of tactics. Specialized, generated, platform-specific, or `unsafe` machinery is welcome when its measured payoff justifies its lasting complexity and proof burden. Judge the residue left in the system, not the apparent difficulty or conventionality of the edit.
 
 Any layer of the implementation is admissible within the envelope and the mutation authority. Do not polish a visible local hotspot while a larger causal lever remains.

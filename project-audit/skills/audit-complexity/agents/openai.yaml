@@ -1,0 +1,4 @@
+interface:
+  display_name: "Complexity Audit"
+  short_description: "Contract an implementation to what its responsibilities require"
+  default_prompt: "Use $audit-complexity to audit this implementation for aggressive contraction within its envelope and produce an implementation-ready report."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Superoptimization Candidates"
+  short_description: "Find kernels worth searching for faster implementations"
+  default_prompt: "Use $audit-superoptimization to identify and rank kernels worth superoptimizing, with a contract and a first experiment for each."
