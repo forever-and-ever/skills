@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentation Audit"
+  short_description: "Find missing, misleading, and unnecessary documentation"
+  default_prompt: "Use $audit-docs to identify what readers need, what is missing or wrong, and what can be removed."

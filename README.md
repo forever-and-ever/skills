@@ -17,18 +17,11 @@ Repository-owned Codex skills.
 - `vox-nihili`: canonicalize technical writing to its facts and relations.
 - `x11-gui-testing`: test X11 GUIs without touching the live desktop.
 
-## Project Audit
+## Audits
 
-`project-audit` convenes the applicable reviewers against one case, compiles one prioritized register, and, when authorized, drives the case to its fixed point:
-
-- `audit-complexity`: contract an implementation to what its present responsibilities require.
-- `audit-domain-model`: derive the correct domain model and bring the program's global nouns into it.
-- `audit-correctness`: prove where the code's promises, explicit or implied, are broken.
-- `audit-tests`: rebuild an incumbent test suite from a blank-page admission standard.
-- `audit-doc-necessity`: purge documentation that no longer earns existence.
-- `audit-doc-accuracy`: reconcile durable documentation and source commentary with reality.
-- `audit-release`: adjudicate release fitness against the actual candidate.
-- `audit-superoptimization`: rank kernels worth searching for faster implementations.
+- `audit-code`: compare the implementation and its tests with the behavior the product requires.
+- `audit-docs`: identify what each audience needs and where the documentation falls short or duplicates it.
+- `audit-release`: verify a specific candidate against its release claims and return `RELEASE` or `HOLD`.
 
 ## Doctrines
 
@@ -39,5 +32,3 @@ Repository-owned Codex skills.
 - `ui-doctrine`: make every visible element earn its place.
 - `unit-test-doctrine`: reserve unit tests for carefully selected, durable interactions.
 - `verification-first`: verify consequential behavior on the implementation that ships.
-
-Doctrines guide work and project audits; they are not reviewers.

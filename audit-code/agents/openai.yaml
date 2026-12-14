@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Audit"
+  short_description: "Review code and tests against the behavior they must preserve"
+  default_prompt: "Use $audit-code to review this implementation and its tests. Prioritize findings by consequence and show the evidence."

@@ -21,7 +21,7 @@ Start with the simplest correct implementation. Optimize under the same law. Era
 
 When extracting a kernel, composing proofs or replacing examples with laws, read [kernelization and test demolition](references/kernels.md).
 
-When a small contract covers substantial repeated work, flag any choice the caller leaves open and how to check a cheaper implementation. Use `$audit-superoptimization` for a requested shortlist.
+When a small contract covers substantial repeated work, flag the opportunity for superoptimization. Identify choices the caller leaves open and how to verify a cheaper implementation. A search can vary intermediate representations across function boundaries if it preserves all observable effects. Check the preconditions at the call site, including memory access and aliasing. Recheck proofs about machine code when the bytes change. A search timeout establishes no lower bound.
 
 Make recurring obligations part of the ordinary gate. Check that it reaches the intended production symbols and fails on a plausible bad edit in disposable isolation. Reject vacuous preconditions, silent exclusions, stubs, stale generated input and unreviewed new assumptions. Keep integration tests for the parts outside the proof.
 

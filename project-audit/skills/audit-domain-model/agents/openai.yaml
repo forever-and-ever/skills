@@ -1,4 +1,0 @@
-interface:
-  display_name: "Domain Model Audit"
-  short_description: "Find missing, duplicate, or invalid domain types"
-  default_prompt: "Use $audit-domain-model to derive this program's domain model de novo and bring its types, schemas, and conversions into it."

@@ -88,9 +88,11 @@ Use whatever causal evidence best resolves the current uncertainty; no profiler,
 
 Pursue the largest credible reductions in authoritative end-to-end runtime first. Eliminating work, improving asymptotics, and choosing better representations come before narrower tuning when they dominate it.
 
-For a bottleneck with a small contract, ask which intermediate choices the caller cannot observe. Use `$audit-superoptimization` to identify search opportunities. Compare workload time, not instruction counts.
+For a bottleneck with a small contract, consider superoptimization. Identify which choices the caller cannot observe. A byte classifier used only for equality and table lookup can change its class numbers if the lookup table changes with them.
 
-This is an ordering principle, not a hierarchy of tactics. Specialized, generated, platform-specific, or `unsafe` machinery is welcome when its measured payoff justifies its lasting complexity and proof burden. Judge the residue left in the system, not the apparent difficulty or conventionality of the edit.
+Estimate what the workload would gain if the region cost nothing. Rank opportunities by credible gains after dispatch, setup and tails, relative to the cost of searching and checking replacements. Distinguish the instructions available on the target from their cost on the measured CPU. Compare workload time, not instruction counts.
+
+Specialized, generated, platform-specific or `unsafe` code is justified when its measured benefit outweighs the lasting complexity and cost of verification.
 
 Any layer of the implementation is admissible within the envelope and the mutation authority. Do not polish a visible local hotspot while a larger causal lever remains.
 

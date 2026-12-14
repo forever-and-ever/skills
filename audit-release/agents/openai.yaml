@@ -1,0 +1,6 @@
+interface:
+  display_name: "Release Audit"
+  short_description: "Check release claims against the shipped artifacts"
+  default_prompt: "Use $audit-release to verify this candidate against its release claims and return RELEASE or HOLD with evidence."
+policy:
+  allow_implicit_invocation: false
