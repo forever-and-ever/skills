@@ -1,6 +1,6 @@
 ---
 name: project-audit
-description: "Convene any explicit or inferred subset of the Project Audit reviewers against one case: recover the case's charter, run the reviewers in parallel and read-only, and compile their reports into one evidence-backed register ordered by priority on a shared severity scale. Under explicit execute authority, run the reviewers' fixes in dependency order and reconvene until the case reaches its fixed point. Use for a multi-reviewer project audit or a comprehensive judgment of a codebase across its domain model, implementation, correctness, tests, documentation, and release fitness."
+description: "Run independent, read-only audits of a project or subtree and combine their evidence into one prioritized report. Choose among domain model, complexity, correctness, tests, documentation, release readiness, and superoptimization opportunities. With explicit authorization, apply fixes in dependency order and repeat the audits until no material findings remain."
 ---
 
 # Project Audit
@@ -36,7 +36,7 @@ The reviewers live under [skills/](skills/):
 
 The doctrines under [doctrines/](doctrines/) inform the reviewers; they are not audits.
 
-Convene the subset the user names. Otherwise inspect the repository only enough to choose the applicable reviewers, and state why each is included or omitted; do not summon every reviewer by ritual. A campaign outside the selected reviewers, such as Bare Metal ALARA, may be named in a disposition but never runs silently.
+Run the audits the user names. Otherwise, inspect enough of the repository to choose the relevant audits and explain each inclusion or omission. A campaign outside the selected reviewers, such as Bare Metal ALARA, may be named in a disposition but never runs silently.
 
 ## Procedure
 
@@ -76,11 +76,13 @@ Produce one register ordered by priority, not a concatenation of reports. Keep e
 
 When one deletion, fusion, or derivation resolves findings from several reviewers, record it once, stating what it retires before any irreducible addition. Size is not severity, and deletions are not counted.
 
+List superoptimization candidates separately from defects. They do not block release or require another audit pass. `audit-superoptimization` has no `execute` mode. A search or benchmark requires separate authorization.
+
 ### 5. Execute
 
 Only under explicit `execute` authority, and only after the judgment exists, run the convened reviewers' `execute` modes one at a time, in dependency order: `audit-domain-model`, `audit-complexity`, `audit-correctness`, `audit-tests`, `audit-doc-necessity`, `audit-doc-accuracy`, `audit-release`. Each reviewer refreshes its report against the current tree first, as its skill requires. An authority question stops the loop until the user answers it.
 
-Then reconvene the selected reviewers in `report` mode against the new source identity, and repeat until the reviewers find nothing material: the case's fixed point. `audit-release`'s verdict at the fixed point closes the run. Delivery, such as `$seal`, is a separate act the coordinator never invokes.
+Then reconvene the selected reviewers in `report` mode against the new source identity, and repeat until the reviewers find nothing material: the case's fixed point. Delivery, such as `$seal`, is a separate act the coordinator never invokes.
 
 ## Severity
 
@@ -94,6 +96,8 @@ Severity is the credible consequence of leaving a finding in place within the ca
 No remit has a ceiling or floor: documentation can be critical and architecture low. Weak evidence does not make a grave consequence `low`; record the uncertainty separately. Severity and priority are distinct: order the register by judgment over the whole case, not by a scoring formula.
 
 ## Judgment
+
+If the user selected `audit-release`, include its verdict on the final candidate. Otherwise report the result of the selected audits without issuing a release verdict.
 
 Write `/tmp/project-audit-<repo>-<run-id>/judgment.md`:
 
