@@ -11,6 +11,14 @@ Read several failures backwards from the irreversible effect. What authorizes re
 - **Effects.** Rejection and lost acknowledgement can produce the same message but permit different next actions. Return the permitted effect, carrying its operands. Keep observation and commitment inside the same lock or transaction. A pure plan made before the lock is not commit authority.
 - **Transformations.** First delete freedom no caller uses. One removed range can drive text, metadata and counts. State whether the marker is inside the cap; check rounding at the actual encoding boundary. Two plausible budgets are two different contracts.
 
+## Compose across a boundary
+
+For each distinction the implementation keeps, ask what future observation could tell the cases apart. After a definitive rejection, retrying cannot duplicate the rejected effect. After a lost acknowledgement, it can. If nothing distinguishes two cases, try merging them.
+
+When every producer must work with every consumer, look for one invariant each producer establishes and each consumer can use without knowing the producer. Check that the actual handoff preserves it. Try a third participant: can it join by discharging a local obligation, or must old pairings be proved again?
+
+Keep representation lemmas near the code they describe. Judge a proposed rewrite by what a later maintainer can change without reopening unrelated proofs. If the simplification depends on dropping an observable distinction, name the behavior that would change and seek a decision on that contract.
+
 ## Attack the law
 
 Try doing nothing. Then try always taking the cheapest legal-looking exit. “Never over budget” admits allocating zero. Conservation plus “unused capacity implies every request is satisfied” still permits starvation. Add a comparison between unsatisfied and largest grants. For measured quantities, balance *signed* receipts against charges and releases; a saturated sum can hide loss.

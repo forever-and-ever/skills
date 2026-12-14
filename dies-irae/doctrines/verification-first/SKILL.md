@@ -9,6 +9,8 @@ Name the observable guarantee before choosing the representation. Start with the
 
 Keep one executable definition. State the law independently of the algorithm. Prefer a type or constructor that closes every path to the effect. Bind the evidence to the exact value, scope and lifetime it authorizes. Check deserialization, cancellation, stale work and other ways around the constructor.
 
+Compare designs under the same observable promises and resource limits. Minimize the independent facts needed to state the contract and prove the implementation meets it. Count obligations moved into callers, adapters, assumptions and trusted machinery. A shorter proof script alone earns nothing. A longer lemma can pay for itself by making future changes local.
+
 Where the types leave a consequential obligation:
 
 - Prove the production function directly or through mechanical extraction. A handwritten model is design evidence, never a proof of the implementation. For Rust, read [the Verus route](references/verus.md).
@@ -17,7 +19,7 @@ Where the types leave a consequential obligation:
 
 Start with the simplest correct implementation. Optimize under the same law. Erase proof machinery from the runtime path. Respect the project's cost envelope; measure a plausible hot-path regression before trading performance for proof. Do not add a runtime mirror, dependency stack or general framework to verify a trivial change.
 
-When extracting a kernel or replacing examples with laws, read [kernelization and test demolition](references/kernels.md).
+When extracting a kernel, composing proofs or replacing examples with laws, read [kernelization and test demolition](references/kernels.md).
 
 Make recurring obligations part of the ordinary gate. Check that it reaches the intended production symbols and fails on a plausible bad edit in disposable isolation. Reject vacuous preconditions, silent exclusions, stubs, stale generated input and unreviewed new assumptions. Keep integration tests for the parts outside the proof.
 
