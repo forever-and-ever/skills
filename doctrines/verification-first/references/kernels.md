@@ -25,7 +25,7 @@ Try doing nothing. Then try always taking the cheapest legal-looking exit. “Ne
 
 Prove the observable, not your loop. One way to specify an interval union is to count uncovered instants; an implementation can peel sorted intervals backwards. The bridge is the invariant “unaccounted time is one prefix.” The expensive definition belongs in erased proof code. For a state machine, look for what must still be true after an arbitrary prefix of events. Proving each branch matches its own description is weaker.
 
-In disposable copies, break a boundary, swap identities, lose the residual, or reorder a cancellation. Require a failed proof obligation, not just a syntax error. Then change **both** the code and its nearest contract to a plausible wrong rule. What independent evidence still objects? Example: accepting expiry equal to now can agree with an edited comparison but cannot preserve a ledger of strictly live receipts. Keep a second invariant or independent intent witness when the first law could drift this way.
+A comparison and its postcondition can both accept a receipt at the instant it expires. A separate law that every retained receipt has positive time left still rejects it.
 
 ## Delete by implication
 

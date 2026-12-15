@@ -37,4 +37,4 @@ Share a theory when a second component can use its theorem by supplying a local 
 
 ## Challenge the specification
 
-Exhibit a legal history that exercises the guarantee. Try a stale identity, a repeated effect and an implementation that always refuses. Change the implementation and its nearest contract together: which more abstract theorem or independent witness still fails? If none does, the contract may only describe the implementation.
+A useful specification can disagree with the implementation. If both changed to admit the same mistake, what would still object? The answer might be a more general law, an independent computation, or a consequence a caller relies on. Choose evidence that can expose the mistake in question.
