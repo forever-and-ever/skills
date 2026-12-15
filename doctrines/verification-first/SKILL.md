@@ -1,37 +1,45 @@
 ---
 name: verification-first
-description: Verify consequential deterministic behavior on the implementation that ships. Use when developing, changing, optimizing or reviewing code with a correctness contract, especially authority, durable effects, transformations, resource bounds and concurrency. Skip prose and cosmetic edits.
+description: Derive mathematical semantics and verify consequential behavior on the implementation that ships. Use when designing, changing, optimizing or reviewing code with a correctness contract, especially authority, durable effects, transformations, resource bounds, concurrency and progress. Skip prose and cosmetic edits.
 ---
 
 # Verification first
 
-**Ontology → semantic objects → specifications → implementation.** Design from the top down. Prove from the leaves back up.
+**Derive the mathematical semantics first.** State what must hold independently of how to compute it. Design from the observable promise down to the representation. Justify it from the implementation back up. For a local change this may take one sentence.
 
-1. **Find the mathematical ontology.** If the implementation vanished, what would still exist? Name the objects, relations, operations and observers. Decide what makes two outcomes distinguishable, including under later use. A distinction belongs in the semantics if some permitted use can expose it. Before merging two cases, ask what a client could do next that would tell them apart. Keep distinctions needed only for implementation out of the public contract.
-2. **Formalize a hierarchy of meaning.** Start with the smallest shared vocabulary and its laws. Construct richer objects from simpler ones. Give each domain an explicit interpretation of the common theory. Prove a shared law once; prove that each interpretation satisfies its premises. Unify by meaning, not by similar data layouts.
-3. **Derive a hierarchy of specifications.** State the observable promise at the root, independently of any algorithm. Decompose it into local guarantees and the assumptions they discharge for one another. Follow each promise through the code that makes it true. Prove that the parts suffice together, including the handoffs between them. Each premise must follow from a proved guarantee, hold by construction, or remain visible as an assumption. A verified decision protects an effect only if every path to that effect must honor it. Cover failure, interference and progress where relevant. A proof that permits refusing every request is usually proving the wrong thing.
-4. **Derive the code.** Within the authorized scope, replace any representation, algorithm or subsystem that fights the theory. Diff size carries no weight. Preserve the promises and the evidence that could refute the replacement. Establish a correct baseline. Respect the resource envelope. Among designs with equally simple proof obligations, seek the fastest measured implementation on the relevant workloads.
+## Derive the program
 
-On a fresh repository, trace one consequential promise all the way down to the code that enforces it. Then reuse that structure for the next promise. For a local change the chain may take a sentence. For interacting components, read [compositional refinement](references/refinement.md).
+1. **Find the ontology.** If the code vanished, what objects, relations, operations and observers would remain? Two histories can look identical now yet permit different next actions. Merge them only if no permitted continuation can distinguish them.
+2. **Build the theory.** Start with the smallest shared vocabulary and its laws. Construct richer objects from simpler ones. Prove a shared law once and show that each interpretation satisfies its premises. Unify by meaning, not by data layout.
+3. **Derive the obligations.** Decompose the promise into local guarantees and show why they suffice together. Include failure, interference and progress where relevant. Check whether the specification permits refusing every request. At each handoff identify who supplies each premise, how the transfer preserves it and what remains assumed. A law for every limit does not establish which limit the caller supplies.
+4. **Choose the representation.** Prefer types and constructors that enforce the laws on every path. Bind authority to the exact operands, scope and lifetime. Make a one-shot effect consume its authorization. Check deserialization, cancellation, stale work and alternate entry points. Within scope, replace any design that fights the theory. Preserve the promises, resource limits and evidence that could refute the replacement.
 
-## Prove the implementation
+On a fresh project follow one consequential promise through the entire path to its observable effect. For interacting components or progress claims, read [compositional refinement](references/refinement.md).
 
-Keep one executable definition. Prefer a type or constructor that closes every path to the effect. Bind the evidence to the exact value, scope and lifetime it authorizes. Check deserialization, cancellation, stale work and other ways around the constructor.
+## Choose the evidence
 
-Judge proof simplicity by the independent facts needed, including those moved into callers, adapters and trusted machinery. A shorter script alone earns nothing. A longer lemma can pay for itself by making future changes local. If a resource constraint forces a more complicated proof, identify the measured need and isolate the extra obligation.
+Before a substantial proof, ask:
 
-Where the types leave a consequential obligation:
+- What plausible mistake must the law reject?
+- What materially different correct implementation must it permit?
+- What consequential failure could still pass, and what would detect it?
 
-- Prove the production function directly or through mechanical extraction. A handwritten model is design evidence, never a proof of the implementation. For Rust, default to [verus-1337](references/verus.md).
-- For small protocols explore the actual transition function on a finite state space, including reordered results, failed effects and recovery. State the bounds. Exercise storage, transport and scheduling assumptions at their real boundaries.
-- For complicated optimization, consider proving a small checker for each result. Prove semantic equivalence separately from optimality; name the objective and candidate space. Measure machine performance.
+Choose the least costly evidence that meets the required level of assurance. Mechanize a law when it adds substantial assurance beyond the design, types and boundary checks. Favor laws that govern arbitrary histories, protect irreversible decisions or let components rely on each other without knowing each other's implementations. A long proof may replace many independent arguments. A short one may just repeat a branch.
 
-Erase proof machinery from the runtime path. Recheck the same laws after optimization. Do not add a runtime mirror, dependency stack or general framework to verify a trivial change.
+- **Production proofs.** Keep one executable definition. Prove it directly or through mechanical extraction. A proof of a separate model applies to the implementation only through a demonstrated refinement. For Rust proofs, see [Verus and the available temporal algebra](references/verus.md).
+- **Protocols.** Look for a legal execution that evades an obligation. Explore the actual transition over small finite domains, including failures, reordered events and recovery. State the bounds. Use a finite argument when it suffices. Prove eventual progress when the promise depends on how steps compose over an infinite run.
+- **Boundaries.** If the likely failure is a skipped check, wrong input or missing event, stop strengthening the callee. Enforce the handoff by construction, prove the caller or exercise the real boundary. Name any residual assumption and the evidence for it. For extracting decisions or retiring tests, read [kernelization and test demolition](references/kernels.md).
 
-When extracting a kernel, composing proofs or replacing examples with laws, read [kernelization and test demolition](references/kernels.md).
+Stop extending a proof when it would mostly constrain harmless implementation choices or leave the important failure untouched. Direct the next effort at that failure. Do not lower a required guarantee to make verification easier.
 
-When a small contract covers substantial repeated work, flag the opportunity for superoptimization. Identify choices the caller leaves open and how to verify a cheaper implementation. A search can vary intermediate representations across function boundaries if it preserves all observable effects. Check the preconditions at the call site, including memory access and aliasing. Recheck proofs about machine code when the bytes change. A search timeout establishes no lower bound.
+## Challenge the result
 
-Make recurring obligations part of the ordinary gate. Check that it reaches the intended production symbols and fails on a plausible bad edit in disposable isolation. Reject vacuous preconditions, silent exclusions, stubs, stale generated input and unreviewed new assumptions. Keep integration tests for the parts outside the proof.
+To assess a proof boundary, try to cause the same observable failure three ways in disposable isolation: change the implementation alone, change its caller, then change the implementation and its nearest specification together. Include shared policy inputs. What independent law or observation still objects? Surface proposed changes to the promise separately for authorization.
 
-Report the guarantee, evidence and boundary. Distinguish a universal theorem, exhaustive checking within bounds, sampled tests and an unverified inference. Prefer a precise smaller claim to a large proof of the wrong program.
+Put recurring obligations in the ordinary gate. Check that it reaches the intended production symbols and rejects a plausible bad edit for the right reason. Reject vacuous premises, silent exclusions, stubs, stale generated input and unreviewed assumptions. Review changed propositions even when labels survive. Judge maintenance cost by the independent facts a future change must revisit, including those in callers, adapters and trusted tools.
+
+Erase proof machinery from the runtime path. If verification displaces an optimized primitive or changes ownership, keep the original as a performance control and measure through the adapter. Prefer a reusable library contract to a slower reimplementation. Recheck the same laws after optimization.
+
+For a costly operation with a small contract, flag opportunities for superoptimization. Consider a small verified result checker. Prove equivalence separately from optimality, name the objective and search space, check call-site preconditions and recheck machine-code proofs when bytes change. A search timeout establishes no lower bound.
+
+Report the guarantee, evidence and boundary. Distinguish proof, exhaustive checking within stated bounds, sampled observations and inference.

@@ -18,6 +18,12 @@ Mark the root with `#![verus::untrusted]`. Label decisive postconditions with `#
 
 Use `--check-plain` with `--check-translation` for supported straight-line and branching machine arithmetic, or `--check-custody` for supported guard and cancellation paths. Require the expected MIR checks in the result. A custody check observes destruction, not completion of external cleanup. Review the fork's trusted library specifications separately from client proofs.
 
+## Temporal algebra
+
+For a progress obligation that survives a [counterexample search](refinement.md#challenge-progress), [the temporal algebra](https://github.com/forever-and-ever/verus-1337/tree/main/temporal) can prove `P leads_to Q` from production transition contracts. Derive enabledness from the pre-state, independently of the outcome. A postcondition constrains returning calls; it cannot supply the next event or rule out divergence.
+
+The Rust explorer searches bounded schedules. Replay a candidate cycle and check that the state closes, the same obligation remains outstanding and the fairness clauses hold. A certified infinite counterexample refutes the claim for the specified relation. Establish reachability in the driver separately.
+
 ## When a proof stalls
 
 - Separate a front-end limitation from a failed obligation. Reduce the unsupported construct to one function before adding solver hints. Moving a call from a match guard into the arm can expose the actual obligation. A temporary empty state plus `std::mem::swap` can express taking a linear payload with a modeled library operation. Never replace a missing model with a trusted assertion.

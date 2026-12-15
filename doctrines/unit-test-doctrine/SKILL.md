@@ -27,6 +27,12 @@ Only truly nontrivial interactions deserve tests; those tests must be carefully
 selected and planned to reflect *durable behavior* rather than accidents of
 implementation or, worse, mere history.
 
+Judge the whole interaction, not just the assertion. A proof can establish
+that a decision is correct whenever called. A small test can catch the
+caller skipping it. Keep the smallest witness that exercises that boundary
+with an independent expectation. Before retiring a test as redundant, check
+that other evidence covers its setup, handoff and observation too.
+
 Nontrivial bugs also probably deserve tests; such tests should have a comment
 noting the subtlety or non-obviousness that led to the problem being missed on
 first impl.
