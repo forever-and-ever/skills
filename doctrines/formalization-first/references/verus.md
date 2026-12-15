@@ -10,8 +10,10 @@ Give a production module the pure decision, not a simplified version of it. Keep
 
 For plain Rust with no verifier dependency in the production build, register `cfg(verus_keep_ghost)` with Cargo check-cfg. Import `vstd::prelude::*` only under that cfg. Use `#[cfg_attr(verus_keep_ghost, verus_spec(...))]` on functions and loops, `verus_verify` on types, and `#[cfg(verus_keep_ghost)]` for proof items only. Never use the flag to select a different execution path. On releases requiring `proc_macro_hygiene` for loop attributes, the feature belongs only in the Verus root.
 
+For example, from the root of the [companion](https://github.com/forever-and-ever/verus-1337), check the map lemmas and their round trip:
+
 ```sh
-verus --edition=2024 --crate-type=lib --no-cheating --output-json proofs/kernels.rs
+verus --edition=2024 --crate-type=lib --no-cheating --output-json support/proof.rs
 ```
 
 Mark the root with `#![verus::untrusted]`. Label decisive postconditions with `#![verifier::proof_note("…")]`. Require a successful exit, whole-crate verification and the expected labelled obligations in `func-details`. Review formula changes even when the labels match. Verus can succeed on a crate with nothing selected. Review every `requires` against the real caller; a standard-library model may need an explicit premise. Do not paper over unsupported operations with trusted bodies. Find a supported representation or another verification method; report any gap. The default gate must not download or execute an unpinned verifier.
