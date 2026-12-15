@@ -1,0 +1,4 @@
+interface:
+  display_name: "Formalization First"
+  short_description: "Derive the laws and verify the code that ships"
+  default_prompt: "Use $formalization-first to derive the domain laws, check them against intent and verify the implementation."

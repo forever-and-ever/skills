@@ -1,4 +1,0 @@
-interface:
-  display_name: "Verification First"
-  short_description: "Derive the laws and verify the code that ships"
-  default_prompt: "Use $verification-first to derive the mathematical semantics, design the implementation and verify its consequential promises."

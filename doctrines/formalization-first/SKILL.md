@@ -1,11 +1,21 @@
 ---
-name: verification-first
-description: Derive mathematical semantics and verify consequential behavior on the implementation that ships. Use when designing, changing, optimizing or reviewing code with a correctness contract, especially authority, durable effects, transformations, resource bounds, concurrency and progress. Skip prose and cosmetic edits.
+name: formalization-first
+description: Derive mathematical semantics before code and verify the implementation. Use for semantics.md, verified project setup and changes to specifications, proofs or consequential behavior, including reviews and optimization. Skip unrelated prose and cosmetic edits.
 ---
 
-# Verification first
+# Formalization first
 
 **Derive the mathematical semantics first.** State what must hold independently of how to compute it. Design from the observable promise down to the representation. Justify it from the implementation back up. For a local change this may take one sentence.
+
+## Authority
+
+Human intent governs the semantics. In every formally verified project maintain `semantics.md` at the repository root. For the claims it makes, it is the sole authority on correctness. It may explicitly incorporate named chapters. State each law once. Machine specifications translate the law; proofs and observations supply evidence. Presume a conflicting implementation, contract or proof wrong even if every check passes.
+
+Name the domain, observations, legal histories, laws, policy choices and environmental assumptions as needed. Distinguish a deliberate freedom from a question not yet modeled. Silence does not authorize changing behavior. A law covers every way of violating it, even through an unmodeled component. Keep proof coverage separate from the scope of the law.
+
+On adoption, reconcile existing promises rather than canonizing whatever the code does. Add this invariant to the project's root `AGENTS.md` under `$agents-md-style` and require a nonempty root document in the ordinary verification gate:
+
+- Under formalization: `semantics.md` alone defines correctness within its scope; presume conflicting code or proofs wrong
 
 ## Derive the program
 
@@ -13,6 +23,10 @@ description: Derive mathematical semantics and verify consequential behavior on 
 2. **Build the theory.** Start with the smallest shared vocabulary and its laws. Construct richer objects from simpler ones. Prove a shared law once and show that each interpretation satisfies its premises. Unify by meaning, not by data layout.
 3. **Derive the obligations.** Decompose the promise into local guarantees and show why they suffice together. Include failure, interference and progress where relevant. Check whether the specification permits refusing every request. At each handoff identify who supplies each premise, how the transfer preserves it and what remains assumed. A law for every limit does not establish which limit the caller supplies.
 4. **Choose the representation.** Prefer types and constructors that enforce the laws on every path. Bind authority to the exact operands, scope and lifetime. Make a one-shot effect consume its authorization. Check deserialization, cancellation, stale work and alternate entry points. Within scope, replace any design that fights the theory. Preserve the promises, resource limits and evidence that could refute the replacement.
+
+Before implementing a feature, reason through the proposed mathematics. Construct a legal example and try to refute the laws together. Prove the abstract consequences needed for the design. If the model is inconsistent, impossible or contrary to intent, show the counterexample, propose a correction and seek a decision. Do not implement a known mistake because the math is consistent.
+
+Record authorized changes in `semantics.md` first. Derive machine contracts and a check that distinguishes the intended behavior, then implement and discharge the refinement obligations. New discoveries can send the work back up this chain. Narrowing the domain, strengthening an assumption or removing an observation can weaken a promise. Such changes need authorization just as changing a conclusion does. Bug fixes, refactors and optimizations normally preserve the laws unchanged.
 
 On a fresh project follow one consequential promise through the entire path to its observable effect. For interacting components or progress claims, read [compositional refinement](references/refinement.md).
 
@@ -34,7 +48,7 @@ Stop extending a proof when it would mostly constrain harmless implementation ch
 
 ## Challenge the result
 
-To assess a proof boundary, try to cause the same observable failure three ways in disposable isolation: change the implementation alone, change its caller, then change the implementation and its nearest specification together. Include shared policy inputs. What independent law or observation still objects? Surface proposed changes to the promise separately for authorization.
+To assess a proof boundary, try to cause the same observable failure three ways in disposable isolation: change the implementation alone, change its caller, then change the implementation and its nearest specification together. Include shared policy inputs. What independent law or observation still objects?
 
 Put recurring obligations in the ordinary gate. Check that it reaches the intended production symbols and rejects a plausible bad edit for the right reason. Reject vacuous premises, silent exclusions, stubs, stale generated input and unreviewed assumptions. Review changed propositions even when labels survive. Judge maintenance cost by the independent facts a future change must revisit, including those in callers, adapters and trusted tools.
 
@@ -42,4 +56,4 @@ Erase proof machinery from the runtime path. If verification displaces an optimi
 
 For a costly operation with a small contract, flag opportunities for superoptimization. Consider a small verified result checker. Prove equivalence separately from optimality, name the objective and search space, check call-site preconditions and recheck machine-code proofs when bytes change. A search timeout establishes no lower bound.
 
-Report the guarantee, evidence and boundary. Distinguish proof, exhaustive checking within stated bounds, sampled observations and inference.
+Link consequential claims to their contracts or independent checks. Report the guarantee, evidence and boundary. Distinguish proof, exhaustive checking within stated bounds, sampled observations and inference.

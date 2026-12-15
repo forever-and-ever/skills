@@ -31,4 +31,4 @@ Repository-owned Codex skills.
 - `product-doctrine`: govern software conduct on the user's system.
 - `ui-doctrine`: make every visible element earn its place.
 - `unit-test-doctrine`: reserve unit tests for carefully selected, durable interactions.
-- `verification-first`: derive the mathematical semantics and verify consequential promises on the code that ships.
+- `formalization-first`: derive the mathematical semantics and verify consequential promises on the code that ships.

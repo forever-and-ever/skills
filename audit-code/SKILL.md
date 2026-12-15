@@ -17,7 +17,7 @@ Minimize the independent facts needed to describe the behavior, implement it and
 
 Trace each consequential promise through the code that makes it and the code that relies on it. Can a caller reach a state the implementation assumes away? Can the implementation satisfy its contract while the product fails? Establish a defect with a counterexample, reproduction or concrete trace, including the input or interleaving. Run probes in isolation. Report credible risks of serious harm promptly and distinguish suspicions from demonstrated failures.
 
-Apply `$style-doctrine` and `$verification-first`, and `$product-doctrine` for effects on the user's system. Prefer a representation that excludes invalid states at every entry point. Difficulty proving a decision or testing it without extensive setup may indicate that state, effects or ownership are entangled.
+Apply `$style-doctrine` and `$formalization-first`, and `$product-doctrine` for effects on the user's system. Prefer a representation that excludes invalid states at every entry point. Difficulty proving a decision or testing it without extensive setup may indicate that state, effects or ownership are entangled.
 
 Derive the evidence you would require without the existing tests. Under `$unit-test-doctrine`, compare each test's contribution with what the rest of the system already establishes. Before retiring a test, account for its unique inputs, setup, oracle and failure modes. A proof about a function may say nothing about callers, persistence or recovery.
 
