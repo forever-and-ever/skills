@@ -33,4 +33,4 @@ The Rust explorer searches bounded schedules. Replay a candidate cycle and check
 - For a loop with a `break`, Verus checks an ordinary invariant at that exit too. Moving the exit condition to the loop guard can make the termination and result facts coincide. A quantified fact hidden under another quantifier may need a named predicate and a trigger on the actual indexed element.
 - Generic callbacks need real premises: total on the visited inputs and, if reused as a mathematical relation, a unique result there. State those premises and check the actual closure separately. A proof about every conforming projection does not prove an arbitrary closure conforms.
 
-A working example on MAIN: `~/programming/projects/codex-1337/proofs`. The project's `just verify` checks the same files that Cargo consumes. The proof root, release pin and module contracts live with the project.
+A working example on MAIN: `~/programming/codex-1337/proofs`. The project's `just verify` checks the same files that Cargo consumes. The proof root, release pin and module contracts live with the project.
