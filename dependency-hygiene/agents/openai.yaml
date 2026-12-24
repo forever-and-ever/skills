@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dependency Hygiene"
+  short_description: "Weigh imported code against owning a smaller solution"
+  default_prompt: "Use $dependency-hygiene to rank the dependencies worth cutting or narrowing in this project."

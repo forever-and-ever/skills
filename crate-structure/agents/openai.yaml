@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crate Structure"
+  short_description: "Partition Rust workspaces and reduce rebuild cost"
+  default_prompt: "Use $crate-structure to identify costly edges and choose the smallest defensible crate boundaries."
