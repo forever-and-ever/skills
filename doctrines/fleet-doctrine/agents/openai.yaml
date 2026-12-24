@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fleet Doctrine"
+  short_description: "Choose active projects and the compiler they inherit"
+  default_prompt: "Use $fleet-doctrine to select the active fleet and identify the compiler owner for each workspace."

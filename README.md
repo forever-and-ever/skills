@@ -23,6 +23,12 @@ Repository-owned Codex skills.
 - `audit-docs`: identify what each audience needs and where the documentation falls short or duplicates it.
 - `audit-release`: verify a specific candidate against its release claims and return `RELEASE` or `HOLD`.
 
+## Fleet
+
+- `fleet-doctrine`: select active projects and identify who owns each compiler.
+- `dependency-hygiene`: weigh a dependency against simpler ways to meet its contract.
+- `crate-structure`: review Rust workspace boundaries, features and build costs.
+
 ## Doctrines
 
 - `affinity-doctrine`: keep throughput work out of benchmark CPU domains.
