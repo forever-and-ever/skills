@@ -9,12 +9,25 @@ import argparse
 import subprocess
 import tomllib
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Never
 
 ROOT = Path(__file__).resolve().parent
 METADATA = "workspace.metadata.rust-starter"
-IGNORED_DIRS = frozenset({".direnv", ".git", ".hg", ".jj", ".svn", "__pycache__", "node_modules", "target", "vendor"})
+IGNORED_DIRS = frozenset(
+    {
+        ".direnv",
+        ".git",
+        ".hg",
+        ".jj",
+        ".svn",
+        ".worktrees",
+        "__pycache__",
+        "node_modules",
+        "target",
+        "vendor",
+    }
+)
 
 type Command = tuple[str, ...]
 
@@ -22,7 +35,7 @@ type Command = tuple[str, ...]
 @dataclass(frozen=True, slots=True)
 class SourceFiles:
     max_lines: int = 3000
-    include: tuple[str, ...] = ("*.rs", "**/*.rs")
+    include: tuple[str, ...] = ("**/*.rs",)
     exclude: tuple[str, ...] = ()
 
 
@@ -50,7 +63,10 @@ def strings(raw: object, key: str, *, allow_empty: bool = False) -> tuple[str, .
 
 def commands(raw: object, key: str) -> tuple[Command, ...]:
     if isinstance(raw, list) and raw:
-        return tuple(strings(command, f"{key}[{index}]") for index, command in enumerate(raw, start=1))
+        return tuple(
+            strings(command, f"{key}[{index}]")
+            for index, command in enumerate(raw, start=1)
+        )
     invalid(key, "a non-empty list of commands")
 
 
@@ -67,8 +83,12 @@ def source_files(raw: object) -> SourceFiles:
     exclude = raw.get("exclude")
     return SourceFiles(
         max_lines,
-        default.include if include is None else strings(include, "source_files.include"),
-        default.exclude if exclude is None else strings(exclude, "source_files.exclude", allow_empty=True),
+        default.include
+        if include is None
+        else strings(include, "source_files.include"),
+        default.exclude
+        if exclude is None
+        else strings(exclude, "source_files.exclude", allow_empty=True),
     )
 
 
@@ -97,11 +117,6 @@ def canonicalize(gate: Gate) -> None:
         run(f"canonicalize.{index}", command)
 
 
-def matches(path: PurePosixPath, pattern: str) -> bool:
-    # `PurePath.match` treats `**` as one segment, so `**/x` misses root-level files; retry without the prefix.
-    return path.match(pattern) or (pattern.startswith("**/") and path.match(pattern.removeprefix("**/")))
-
-
 def enforce_line_cap(policy: SourceFiles) -> None:
     print(f"[check] source-files: max {policy.max_lines} lines", flush=True)
     violations: list[tuple[str, int]] = []
@@ -109,18 +124,26 @@ def enforce_line_cap(policy: SourceFiles) -> None:
         dirnames[:] = sorted(name for name in dirnames if name not in IGNORED_DIRS)
         for filename in sorted(filenames):
             path = directory / filename
-            relative = PurePosixPath(path.relative_to(ROOT).as_posix())
-            if not any(matches(relative, pattern) for pattern in policy.include):
+            relative = path.relative_to(ROOT)
+            if not any(relative.full_match(pattern) for pattern in policy.include):
                 continue
-            if any(matches(relative, pattern) for pattern in policy.exclude):
+            if any(relative.full_match(pattern) for pattern in policy.exclude):
                 continue
-            if (lines := len(path.read_text(encoding="utf-8").splitlines())) > policy.max_lines:
+            if (
+                lines := len(path.read_text(encoding="utf-8").splitlines())
+            ) > policy.max_lines:
                 violations.append((relative.as_posix(), lines))
     if violations:
-        print(f"[check] source-files: {len(violations)} file(s) exceed the limit", flush=True)
+        print(
+            f"[check] source-files: {len(violations)} file(s) exceed the limit",
+            flush=True,
+        )
         for relative, lines in violations:
             print(f"[check] source-files: {relative}: {lines} lines", flush=True)
-        print("[check] source-files: split by responsibility into modules (mod / #[path]); do not use include! except for build-script output", flush=True)
+        print(
+            "[check] source-files: split by responsibility into modules (mod / #[path]); do not use include! except for build-script output",
+            flush=True,
+        )
         raise SystemExit(1)
 
 

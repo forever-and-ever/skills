@@ -1,6 +1,4 @@
 # Replace the member list and package metadata deliberately.
-# If the target records `rust-version`, derive it from the latest system
-# `rustc --version`; do not copy a Rust version from this template.
 
 [workspace]
 members = ["crates/app"]
@@ -74,12 +72,13 @@ format_command = ["cargo", "fmt", "--all", "--check"]
 clippy_command = [
   "cargo",
   "clippy",
+  "--locked",
   "--workspace",
   "--all-targets",
   "--all-features",
 ]
-test_command = ["cargo", "test", "--workspace", "--all-targets", "--all-features"]
-doc_command = ["cargo", "doc", "--workspace", "--all-features", "--no-deps"]
+test_command = ["cargo", "test", "--locked", "--workspace", "--all-targets", "--all-features"]
+doc_command = ["cargo", "doc", "--locked", "--workspace", "--all-features", "--no-deps"]
 canonicalize_commands = [
   [
     "cargo",
@@ -107,5 +106,5 @@ canonicalize_commands = [
 
 [workspace.metadata.rust-starter.source_files]
 max_lines = 3000
-include = ["*.rs", "**/*.rs"]
+include = ["**/*.rs"]
 exclude = []

@@ -1,15 +1,21 @@
 ---
 name: rust-bootstrap
-description: "Install or tighten the house Rust lint posture from this skill's template. Use when creating a Rust repository, setting up Rust linting, or ratcheting an existing Rust repository toward manifest-owned lint policy."
+description: "Bootstrap a Rust workspace, retrofit manifest-owned lint and verification policy, or review the house template during a fleet compiler rollout."
 ---
 
 # Rust Bootstrap
 
-This skill installs the Rust tooling posture that `$style-doctrine` prescribes; read the doctrine and its Rust addendum first. [assets/template](assets/template) implements the target state. Re-read the template when details matter instead of relying on memory. Existing projects are precedent only where this skill and the template leave a decision open.
+[assets/template](assets/template) is the house Rust starter. Read `$style-doctrine` and its Rust addendum for policy, `$fleet-doctrine` for compiler ownership and maintenance scope, and `$crate-structure` for workspace boundaries. Apply `$dependency-hygiene` before adding dependencies.
+
+## Compiler
+
+Identify the owner before running Cargo. Foundry products and workspaces under an enclosing toolchain inherit their compiler. Copy [the standalone selector](assets/standalone/rust-toolchain.toml) only for an independent project that chooses rustup's `stable` channel. Preserve explicit release and proof pins. Check `rustc --version` and `cargo --version` in the destination.
+
+Set `rust-version` only for a minimum supported Rust version the project commits to testing. Never infer it from the build host.
+
+Before a compiler rollout, run `RUSTUP_TOOLCHAIN="$channel" ./assets/template/check.py verify` from this skill with the candidate channel. After promotion, compare the effective compiler in each inheriting checkout with its owner.
 
 ## Target state
-
-Both procedures converge on this state, which is also the acceptance checklist.
 
 - The root `Cargo.toml` owns all lint levels in `[workspace.lints.rust]`, `[workspace.lints.rustdoc]`, and `[workspace.lints.clippy]`, including `warnings = "deny"`. Every member crate declares `[lints] workspace = true`. Cargo's own `[lints.cargo]` namespace is unstable and unused; Clippy's `cargo` group is unrelated.
 - Clippy's `all`, `pedantic`, and `cargo` groups are denied. `restriction` lints are enabled individually, because the group is self-contradictory; `nursery` stays off, because it is unstable.
@@ -17,21 +23,23 @@ Both procedures converge on this state, which is also the acceptance checklist.
 - Internal tools allow `missing_docs`, `missing_errors_doc`, and `missing_panics_doc`; a library keeps them when its API documentation is part of the product.
 - `unsafe_code` is denied. A project that needs `unsafe` instead denies `unsafe_op_in_unsafe_fn` and `undocumented_unsafe_blocks`.
 - `clippy.toml` holds only configuration knobs, such as allowing `expect`, `unwrap`, and `panic` in tests, or is absent. Its lookup is unstable, so it never holds allow or deny policy.
-- `[workspace.metadata.rust-starter]` holds the format, Clippy, test, and doc command vectors and an ordered `canonicalize_commands` pipeline. Clippy covers the whole workspace, never with `--no-deps`, which skips member crates that are path dependencies.
+- `[workspace.metadata.rust-starter]` holds the format, Clippy, test, and doc command vectors and an ordered `canonicalize_commands` pipeline. Clippy covers every workspace member and supported target. For incompatible features, replace `--all-features` with the supported combinations.
 - `[workspace.metadata.rust-starter.source_files]` sets `max_lines` deliberately, 3000 by default, with explicit `exclude` patterns for checked-in generated code. Clippy's `too_many_lines` measures functions and is a house exception; this cap measures files.
-- `check.py`, or another runner that stays equally thin, executes that metadata: `check` enforces the file cap, canonicalizes, then verifies formatting, lints, and tests; `verify` does the same without writing files; `deep` adds docs; `fix` only canonicalizes. No runner, CI file, or editor configuration restates lint flags.
-- `rust-toolchain.toml` exists only where the repository owns its compiler. A repository built under an inherited owner (a shared CI workflow that installs the compiler, or a toolchain file in an enclosing directory) carries none, because a copy would be a second owner. A repository that owns its compiler names the `stable` channel with `clippy` and `rustfmt`, or omits the file where rustup is not in use. Any `rust-version` is derived from the active `rustc --version`; a version copied from the template or from memory becomes silent policy.
+- `check.py`, or another runner that stays equally thin, executes that metadata: `check` enforces the file cap, canonicalizes, then verifies formatting, lints, and tests; `verify` skips canonicalization and uses the committed lockfile without rewriting it; `deep` adds docs; `fix` only canonicalizes. No runner, CI file, or editor configuration restates lint flags.
 - No committed file, runner, CI job, or command vector sets a Cargo target directory. Artifact placement belongs to the operator's ambient configuration; CI may set `CARGO_TARGET_DIR` ephemerally.
-- `AGENTS.md` follows `$agents-md-style` and names the `check.py` gate. The global instructions already direct agents to `$style-doctrine` and `$unit-test-doctrine`.
+- `AGENTS.md` follows `$agents-md-style` and names the gate.
 - Every OS resource the product acquires has an RAII owner, per the Rust addendum.
 - The template-only `cargo_common_metadata` exception is removed once package metadata is filled in, or replaced with the project's own reason.
 
 ## Fresh repository
 
-1. If the target directory is empty and outside any Git worktree, run `git init`.
-2. Run `rustc --version` and `cargo --version`.
-3. Copy the template, then decide each of these instead of copying it: workspace members, package names, license, `rust-version`, the compiler's owner, test allowances in `clippy.toml`, documentation lints, whether rustdoc lints belong in the fast gate, the `unsafe` policy, the file cap, project-specific exceptions, the RAII owner of each OS resource the product acquires, and the `AGENTS.md` charter. Merge the template `AGENTS.md` into existing instructions without erasing local rules.
-4. Run `./check.py check`.
+For a new member of an existing workspace, inherit its policy instead of nesting a second starter. For an independent repository:
+
+1. Initialize Git if the target is empty and outside any worktree.
+2. Copy the template including dotfiles, excluding caches. Set package names, members, license and publication policy. Merge the `AGENTS.md` charter with local instructions.
+3. Review test allowances, documentation and `unsafe` policy, file limits, resource ownership and feature combinations. Preserve stronger requirements.
+4. Run `./check.py check`, review the resulting lockfile, then run `./check.py verify`. Run doctests separately for libraries.
+5. For a new project under the programming root, record its agreed tier in `catalogue.toml`, run `project --index` and check `project --tier NAME`.
 
 ## Existing repository
 
@@ -44,7 +52,7 @@ Keep every local rule stricter than the template: extra bans, stricter rustdoc p
 Then tighten in this order:
 
 1. Bring `AGENTS.md` to `$agents-md-style`: name the gate, keep local rules, and drop doctrine restatements.
-2. Settle the compiler's owner: inherit an existing one, otherwise move to the latest stable; keep a numeric pin only under an explicit external MSRV constraint.
+2. Check local and CI compiler selection against the owner. A retrofit does not authorize a compiler upgrade.
 3. Remove committed target-directory settings and runner flags; keep unrelated portable Cargo configuration, and never edit user-global configuration.
 4. Install the workspace lint tables.
 5. Add `[lints] workspace = true` to every member crate.

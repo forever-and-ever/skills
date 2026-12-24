@@ -1,4 +1,4 @@
 interface:
   display_name: "Rust Bootstrap"
-  short_description: "Install or tighten the house Rust lint posture"
-  default_prompt: "Use $rust-bootstrap to install or ratchet the house Rust lint posture in this repository."
+  short_description: "Start a Rust workspace or review its build policy"
+  default_prompt: "Use $rust-bootstrap to set up this workspace under its compiler owner and verify its manifest-owned gates."
