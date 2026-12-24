@@ -181,8 +181,13 @@ class PrivilegeGate:
     def run(self) -> str | None:
         Gtk.init()
         self._activate()
+        GLib.timeout_add_seconds(90, self._expire)
         self.loop.run()
         return self.password
+
+    def _expire(self) -> bool:
+        self.loop.quit()
+        return GLib.SOURCE_REMOVE
 
     def _activate(self) -> None:
         provider = Gtk.CssProvider()

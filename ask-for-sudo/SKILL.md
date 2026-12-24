@@ -24,16 +24,16 @@ façade sends the reason and argument vector to the desktop. Use absolute
 paths: the command runs from the user's home without caller environment or
 stdin. For a command that needs the desktop user rather than root, pass
 `--as-user` before `--reason` (for example, to manage a user service).
-The bridge always prompts on the service host's own desktop. Do not retry a
-disconnected request without checking its effect.
+The dialog expires after 90 seconds. Do not retry a disconnected request
+without checking its effect.
 
-Outside the bridge, in an SSH session, the façade shows the dialog on the caller's forwarded X
-display. When called from a shared app server, it finds a reachable SSH Codex
+In an SSH session, the façade shows the dialog on the caller's forwarded X
+display. The bridge and shared app server find a reachable SSH Codex
 client in the host's process table, preferring clients in the command's working
 directory; sessions multiplexed through one SSH connection count as one client.
-If no reachable forwarded client exists, it tries the local graphical desktop.
-If several distinct clients remain, the façade refuses to guess: pass a verified
-display as `--prompt-display DISPLAY` before `--reason`.
+Without SSH clients it uses the local desktop. An unreachable forward or
+ambiguous destination fails closed. Only a direct, non-bridged invocation
+can select a verified display with `--prompt-display DISPLAY`.
 
 Use one invocation for one coherent privileged operation. When the operation
 needs shell syntax, pass an exact reviewed program to `/bin/bash -c`; never

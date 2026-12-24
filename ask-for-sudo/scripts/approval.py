@@ -160,7 +160,15 @@ def serve(peer: socket.socket) -> int:
     with (
         selectors.DefaultSelector() as streams,
         subprocess.Popen(
-            ["/usr/bin/python3", "-ISB", __file__, "direct", intent, reason, *args],
+            [
+                str(ASKPASS.with_name("codex-sudo")),
+                "--from-bridge",
+                *(["--as-user"] if mode is Mode.USER else []),
+                "--reason",
+                reason,
+                "--",
+                *args,
+            ],
             cwd=Path.home(),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,

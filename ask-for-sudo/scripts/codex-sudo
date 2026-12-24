@@ -34,7 +34,7 @@ route_to_ssh_client() {
     local -a connections=() displays=() pwds=() ttys=() xauthorities=()
     local -a argv=() pool=()
     local proc pid item executable display connection tty process_pwd xauthority
-    local current_pwd selected_connection='' index selected
+    local current_pwd selected_connection='' index selected ssh_seen=0
 
     current_pwd=$(pwd -P)
     for proc in /proc/[0-9]*/environ; do
@@ -47,6 +47,8 @@ route_to_ssh_client() {
         ((${#argv[@]})) || continue
         executable=${argv[0]##*/}
         [[ $executable == codex ]] || continue
+        [[ -O /proc/$pid && -r /proc/$pid/status ]] || continue
+        grep -q '^NoNewPrivs:[[:space:]]*0$' "/proc/$pid/status" 2>/dev/null || continue
 
         display=''
         connection=''
@@ -63,7 +65,9 @@ route_to_ssh_client() {
             esac
         done <"$proc"
 
-        [[ -n $connection && -n $display ]] || continue
+        [[ -n $connection && -n $tty ]] || continue
+        ssh_seen=1
+        [[ $display =~ ^(localhost|127\.0\.0\.1):[0-9]+(\.[0-9]+)?$ ]] || continue
         xauthority=${xauthority:-$HOME/.Xauthority}
         display_reachable "$display" "$xauthority" || continue
 
@@ -74,7 +78,10 @@ route_to_ssh_client() {
         xauthorities+=("$xauthority")
     done
 
-    ((${#displays[@]})) || return 1
+    if (( ! ${#displays[@]} )); then
+        (( ! ssh_seen )) || die 'no reachable SSH display; reconnect with X11 forwarding'
+        return 1
+    fi
 
     for index in "${!displays[@]}"; do
         [[ ${pwds[index]} == "$current_pwd" ]] && pool+=("$index")
@@ -85,6 +92,7 @@ route_to_ssh_client() {
         if [[ -z $selected_connection ]]; then
             selected_connection=${connections[index]}
         elif [[ ${connections[index]} != "$selected_connection" ]]; then
+            [[ $bridged == no ]] || die 'multiple SSH displays; request approval in a local terminal'
             die "multiple SSH clients could receive the dialog; retry with --prompt-display DISPLAY"
         fi
     done
@@ -93,6 +101,10 @@ route_to_ssh_client() {
     export DISPLAY=${displays[selected]}
     export XAUTHORITY=${xauthorities[selected]}
     unset WAYLAND_DISPLAY
+    if [[ $bridged == yes ]]; then
+        printf 'codex-sudo: approval dialog on the SSH display\n' >&2
+        return
+    fi
     printf 'codex-sudo: prompting through %s on %s\n' \
         "${ttys[selected]}" "$DISPLAY" >&2
 }
@@ -122,8 +134,13 @@ recover_local_graphics() {
 reason=
 prompt_display=
 mode=root
+bridged=no
 while (($#)); do
     case $1 in
+        --from-bridge)
+            bridged=yes
+            shift
+            ;;
         --as-user)
             mode=user
             shift
@@ -171,6 +188,7 @@ script=$(readlink -f -- "${BASH_SOURCE[0]}")
 bridge=${script%/*}/approval.py
 while read -r field value _; do
     if [[ $field == NoNewPrivs: && $value == 1 ]]; then
+        [[ $bridged == no ]] || die 'the approval service cannot elevate'
         [[ $mode != host ]] || die 'start --host from your own terminal'
         [[ -d /run/user/$UID/.headless-exec ]] || die 'the command sandbox forbids sudo'
         [[ -z $prompt_display ]] || die 'the approval service selects its own display'
@@ -192,7 +210,7 @@ elif [[ -n ${SSH_CONNECTION:-} && -n ${DISPLAY:-} ]]; then
     export XAUTHORITY=$xauthority
     printf 'codex-sudo: prompting through %s on %s\n' \
         "${SSH_TTY:-SSH}" "$DISPLAY" >&2
-elif shared_app_server && route_to_ssh_client; then
+elif { [[ $bridged == yes ]] || shared_app_server; } && route_to_ssh_client; then
     :
 else
     recover_local_graphics
@@ -200,7 +218,7 @@ else
 fi
 [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]] || die 'no graphical session is available'
 
-if [[ $mode != root ]]; then
+if [[ $mode != root || $bridged == yes ]]; then
     exec /usr/bin/python3 -ISB "$bridge" direct "$mode" "$reason" "$@"
 fi
 askpass=${script%/*}/codex-sudo-askpass
