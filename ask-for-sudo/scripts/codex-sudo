@@ -9,7 +9,7 @@ die() {
 
 usage() {
     printf '%s\n' \
-        'usage: codex-sudo [--prompt-display DISPLAY] --reason REASON -- COMMAND [ARG ...]' \
+        'usage: codex-sudo [--as-user] [--prompt-display DISPLAY] --reason REASON -- COMMAND [ARG ...]' \
         '       codex-sudo --help'
 }
 
@@ -121,8 +121,17 @@ recover_local_graphics() {
 
 reason=
 prompt_display=
+mode=root
 while (($#)); do
     case $1 in
+        --as-user)
+            mode=user
+            shift
+            ;;
+        --authenticate-host)
+            mode=host
+            shift
+            ;;
         --prompt-display)
             (($# >= 2)) || die '--prompt-display requires a value'
             prompt_display=$2
@@ -158,6 +167,17 @@ done
 [[ $reason =~ [^[:space:]] ]] || die 'a concrete, nonempty reason is required'
 (($#)) || die 'a command is required after --'
 
+script=$(readlink -f -- "${BASH_SOURCE[0]}")
+bridge=${script%/*}/approval.py
+while read -r field value _; do
+    if [[ $field == NoNewPrivs: && $value == 1 ]]; then
+        [[ $mode != host ]] || die 'start --host from your own terminal'
+        [[ -d /run/user/$UID/.headless-exec ]] || die 'the command sandbox forbids sudo'
+        [[ -z $prompt_display ]] || die 'the approval service selects its own display'
+        exec /usr/bin/python3 -ISB "$bridge" request "$mode" "$reason" "$@"
+    fi
+done </proc/self/status
+
 if [[ -n $prompt_display ]]; then
     xauthority=${XAUTHORITY:-$HOME/.Xauthority}
     display_reachable "$prompt_display" "$xauthority" || \
@@ -180,16 +200,13 @@ else
 fi
 [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]] || die 'no graphical session is available'
 
-while read -r field value _; do
-    if [[ $field == NoNewPrivs: && $value == 1 ]]; then
-        die 'the sandbox forbids sudo; rerun this façade with escalated sandbox permission'
-    fi
-done </proc/self/status
-
-script=$(readlink -f -- "${BASH_SOURCE[0]}")
+if [[ $mode != root ]]; then
+    exec /usr/bin/python3 -ISB "$bridge" direct "$mode" "$reason" "$@"
+fi
 askpass=${script%/*}/codex-sudo-askpass
 [[ -x $askpass ]] || die "askpass helper is not executable: $askpass"
 
+unset CODEX_SUDO_ACTION CODEX_SUDO_SCOPE CODEX_SUDO_ATTENDANCE
 printf -v command_display '%q ' "$@"
 export CODEX_SUDO_COMMAND=${command_display% }
 export CODEX_SUDO_REASON=$reason

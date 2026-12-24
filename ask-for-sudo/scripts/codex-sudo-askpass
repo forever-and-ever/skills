@@ -222,9 +222,20 @@ class PrivilegeGate:
         heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         heading.set_hexpand(True)
         heading.append(self._label("PRIVILEGE GATE", "eyebrow"))
-        heading.append(self._label("Administrator authentication", "headline"))
         heading.append(
-            self._label("Approve one privileged command on this machine.", "lede")
+            self._label(
+                os.environ.get("CODEX_SUDO_ACTION", "Administrator authentication"),
+                "headline",
+            )
+        )
+        heading.append(
+            self._label(
+                os.environ.get(
+                    "CODEX_SUDO_SCOPE",
+                    "Approve one privileged command on this machine.",
+                ),
+                "lede",
+            )
         )
         masthead.append(heading)
 
@@ -347,6 +358,13 @@ def main() -> int:
     password = gate.run()
     if password is None:
         return 1
+    # A successful sudo exit alone does not prove the dialog was shown.
+    if receipt := os.environ.get("CODEX_SUDO_ATTENDANCE"):
+        try:
+            with open(receipt, "xb"):
+                pass
+        except FileExistsError:
+            pass  # sudo can ask again after a mistyped password.
     print(password, flush=True)
     return 0
 

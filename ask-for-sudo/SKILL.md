@@ -19,9 +19,15 @@ an absolute executable path.
 
 Run the façade with the execution tool's escalated sandbox permission. The
 global prefix rule allows that elevation without a second Codex approval; a
-default sandbox sets `NoNewPrivs`, which prevents `sudo` from working.
+default sandbox may hide the approval socket. In a headless executor the
+façade sends the reason and argument vector to the desktop. Use absolute
+paths: the command runs from the user's home without caller environment or
+stdin. For a command that needs the desktop user rather than root, pass
+`--as-user` before `--reason` (for example, to manage a user service).
+The bridge always prompts on the service host's own desktop. Do not retry a
+disconnected request without checking its effect.
 
-In an SSH session, the façade shows the dialog on the caller's forwarded X
+Outside the bridge, in an SSH session, the façade shows the dialog on the caller's forwarded X
 display. When called from a shared app server, it finds a reachable SSH Codex
 client in the host's process table, preferring clients in the command's working
 directory; sessions multiplexed through one SSH connection count as one client.

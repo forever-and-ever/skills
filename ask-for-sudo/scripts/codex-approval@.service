@@ -1,0 +1,12 @@
+[Unit]
+Description=Approve one desktop command
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -ISB %h/.codex/skills/ask-for-sudo/scripts/approval.py serve
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+UMask=0077
+KillMode=control-group
+TimeoutStopSec=5s
