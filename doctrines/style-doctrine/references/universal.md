@@ -93,7 +93,7 @@ Any rule a machine can enforce belongs in tool configuration, not prose. A lint 
 
 - Configure the strictest available lint posture when a project is created, deny warnings, and tighten the posture as the tools improve. Formatting, linting, type checking, and dependency pruning are part of the build.
 - One manifest owns lint policy; scripts, CI, and editor configuration only execute it.
-- House exceptions disable lints that enforce the human-reader conventions this doctrine rejects, such as limits on function length or parameter count, checks on the lexical appearance of names, and bans on glob imports or Unicode identifiers. They apply in every project without restated rationale.
+- House exceptions disable lints that enforce the human-reader conventions this doctrine rejects, such as limits on function length or parameter count, checks on the lexical appearance of names, and bans on Unicode identifiers. They apply in every project without restated rationale.
 - Any other exception is local and carries, beside it, the design reason that outweighs the lint. Prefer none; a justified exception is ordinary policy.
 - Use compilers, analyzers, and automated refactoring tools at full strength.
 

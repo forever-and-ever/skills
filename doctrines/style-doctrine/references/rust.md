@@ -14,7 +14,7 @@ Traits state laws, capabilities, and relations between types; they are not bags 
 
 `Result` models an expected alternative that crosses an API boundary. `Option` models exactly one absence. A violated invariant panics, or fails an `expect`, with domain context.
 
-Import the symbols you use and call them unqualified; prelude and enum-variant glob imports are proper tools for a dense local vocabulary. Destructure wherever it removes noise. Do not write Rust as Python with type annotations.
+Import the symbols you use and call them unqualified. Destructure wherever it removes noise. Do not write Rust as Python with type annotations.
 
 Rust unit tests follow `$unit-test-doctrine`. A patch does not owe a new `#[test]`.
 
@@ -23,7 +23,7 @@ Rust unit tests follow `$unit-test-doctrine`. A patch does not owe a new `#[test
 - `cargo fmt` formats all code.
 - The root `Cargo.toml` owns lint policy in `[workspace.lints.{rust,rustdoc,clippy}]`, and every member crate declares `[lints] workspace = true`.
 - Deny warnings and Clippy's `pedantic` group. Enable `restriction` lints individually, never as a group.
-- House exceptions: function length and argument count; naming lints about lexical appearance, while those that encode binding intent, API semantics, or module topology stay enabled; glob-import lints; Unicode and confusable-identifier lints; `multiple_crate_versions`, since source linting cannot settle transitive version convergence; missing-documentation lints in internal code; `unused_results`, `must_use_candidate`, and `return_self_not_must_use`, which presume every value an obligation.
+- House exceptions: function length and argument count; naming lints about lexical appearance, while those that encode binding intent, API semantics, or module topology stay enabled; Unicode and confusable-identifier lints; `multiple_crate_versions`, since source linting cannot settle transitive version convergence; missing-documentation lints in internal code; `unused_results`, `must_use_candidate`, and `return_self_not_must_use`, which presume every value an obligation.
 - `#[must_use = "..."]` declares an obligation: on a type whose values must not vanish unexamined, such as a guard, handle, or receipt, or on a function whose result reports an outcome the caller must act on. `unused_must_use` enforces it; `let _ =` is the explicit waiver and appears nowhere else.
 - Every local suppression carries `reason = "..."`; a temporary one uses `#[expect]`.
 - Follow the compiler owner (`$fleet-doctrine`); never pin a Rust version from memory.

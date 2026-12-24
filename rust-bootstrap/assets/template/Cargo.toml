@@ -24,12 +24,6 @@ unused_qualifications = "deny"
 # obligation, which `warnings` enforces through `unused_must_use`.
 unused_results = "allow"
 
-# House policy: intentional glob vocabularies save tokens; actual ambiguity
-# remains a name-resolution error.
-ambiguous_glob_imports = "allow"
-ambiguous_glob_reexports = "allow"
-hidden_glob_reexports = "allow"
-
 # House policy: Unicode identifier appearance is not a human-legibility gate.
 confusable_idents = "allow"
 mixed_script_confusables = "allow"
@@ -74,10 +68,6 @@ allow_attributes_without_reason = "deny"
 # Template-only: package identity is intentionally unknown until bootstrap.
 # Remove this after filling the target's publishable metadata.
 cargo_common_metadata = "allow"
-
-# House policy: direct and enum-variant glob imports are proper local notation.
-enum_glob_use = "allow"
-wildcard_imports = "allow"
 
 [workspace.metadata.rust-starter]
 format_command = ["cargo", "fmt", "--all", "--check"]
