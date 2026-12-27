@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import pwd
 import socket
 import sys
 
@@ -60,7 +61,7 @@ headerbar.poolrooms-titlebar button:hover {
     padding: 30px 34px 32px;
 }
 
-.eyebrow, .section-title, .host-caption {
+.section-title {
     color: #9e9380;
     font-family: monospace;
     font-size: 11px;
@@ -68,27 +69,20 @@ headerbar.poolrooms-titlebar button:hover {
     letter-spacing: 1.4px;
 }
 
-.headline {
-    color: #e2d9c6;
-    font-size: 25px;
+.session-warning {
+    color: #ebc597;
+    font-size: 15px;
     font-weight: 700;
 }
 
-.lede {
-    color: #9e9380;
-    font-size: 13px;
-}
-
-.host-plate {
-    min-width: 220px;
+.targets .section {
     padding: 11px 16px;
     background-image: linear-gradient(145deg, #241e16, #17130f);
     border: 1px solid #8e7d64;
-    border-radius: 2px;
     box-shadow: inset 0 1px rgba(235, 197, 151, 0.10), 0 3px 8px rgba(0, 0, 0, 0.38);
 }
 
-.host {
+.target {
     color: #ebc597;
     font-family: monospace;
     font-size: 18px;
@@ -115,6 +109,19 @@ headerbar.poolrooms-titlebar button:hover {
 
 scrolledwindow viewport {
     background: transparent;
+}
+
+scrolledwindow scrollbar, scrolledwindow scrollbar trough {
+    background: #110f0c;
+    border: none;
+}
+
+scrolledwindow scrollbar slider {
+    background: #8e7d64;
+}
+
+scrolledwindow scrollbar slider:hover {
+    background: #ebc597;
 }
 
 entry.password {
@@ -171,10 +178,14 @@ entry.password:focus, entry.password:focus-within {
 
 
 class PrivilegeGate:
-    def __init__(self, reason: str, command: str, hostname: str) -> None:
+    def __init__(
+        self, reason: str, command: str, hostname: str, user: str, *, host_session: bool
+    ) -> None:
         self.reason = reason
         self.command = command
         self.hostname = hostname
+        self.user = user
+        self.host_session = host_session
         self.password: str | None = None
         self.loop = GLib.MainLoop()
 
@@ -200,14 +211,15 @@ class PrivilegeGate:
 
         window = Gtk.Window(title=f"Administrator authorization on {self.hostname}")
         window.add_css_class("poolrooms")
-        window.set_default_size(760, 560)
+        window.set_default_size(760, -1)
         window.set_resizable(False)
         window.set_modal(True)
         window.connect("close-request", self._close_requested)
 
         titlebar = Gtk.HeaderBar()
         titlebar.add_css_class("poolrooms-titlebar")
-        mark = Gtk.Label(label=f"CODEX SUDO  /  {self.hostname}")
+        scope = "HOST SESSION" if self.host_session else "ONE COMMAND"
+        mark = Gtk.Label(label=f"CODEX SUDO  /  {scope}")
         mark.add_css_class("titlebar-mark")
         titlebar.set_title_widget(mark)
         window.set_titlebar(titlebar)
@@ -222,54 +234,35 @@ class PrivilegeGate:
         content.add_css_class("content")
         gate.append(content)
 
-        masthead = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=28)
-        masthead.set_homogeneous(False)
-        heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-        heading.set_hexpand(True)
-        heading.append(self._label("PRIVILEGE GATE", "eyebrow"))
-        heading.append(
-            self._label(
-                os.environ.get("CODEX_SUDO_ACTION", "Administrator authentication"),
-                "headline",
+        targets = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        targets.add_css_class("targets")
+        targets.set_homogeneous(True)
+        targets.append(self._section("TARGET HOST", self.hostname, "target"))
+        targets.append(self._section("RUN AS", self.user, "target"))
+        content.append(targets)
+        if self.host_session:
+            content.append(
+                self._label(
+                    "All commands in this session can access your desktop.",
+                    "session-warning",
+                )
             )
-        )
-        heading.append(
-            self._label(
-                os.environ.get(
-                    "CODEX_SUDO_SCOPE",
-                    "Approve one privileged command on this machine.",
-                ),
-                "lede",
-            )
-        )
-        masthead.append(heading)
-
-        host_plate = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-        host_plate.add_css_class("host-plate")
-        host_plate.append(self._label("TARGET HOST", "host-caption"))
-        host = self._label(self.hostname, "host")
-        host.set_wrap(True)
-        host.set_wrap_mode(Pango.WrapMode.CHAR)
-        host_plate.append(host)
-        masthead.append(host_plate)
-        content.append(masthead)
 
         details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         details.append(self._section("REASON", self.reason, "reason"))
         details.append(self._section("COMMAND", self.command, "command"))
         scroller = Gtk.ScrolledWindow()
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroller.set_min_content_height(180)
+        scroller.set_overlay_scrolling(False)
         scroller.set_max_content_height(250)
         scroller.set_propagate_natural_height(True)
         scroller.set_child(details)
         content.append(scroller)
 
         password_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        password_box.append(self._label("ADMINISTRATOR PASSWORD", "section-title"))
+        password_box.append(self._label("PASSWORD", "section-title"))
         password = Gtk.Entry()
         password.add_css_class("password")
-        password.set_placeholder_text(f"Password for {self.hostname}")
         password.set_input_purpose(Gtk.InputPurpose.PASSWORD)
         password.set_invisible_char("●")
         password.set_visibility(False)
@@ -318,12 +311,12 @@ class PrivilegeGate:
 
     @classmethod
     def _section(cls, title: str, text: str, css_class: str) -> Gtk.Box:
-        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         section.add_css_class("section")
         section.append(cls._label(title, "section-title"))
         value = cls._label(text, css_class)
         value.set_wrap(True)
-        value.set_wrap_mode(Pango.WrapMode.CHAR)
+        value.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         section.append(value)
         return section
 
@@ -355,10 +348,17 @@ def required_environment(name: str) -> str:
 
 
 def main() -> int:
+    uid = int(required_environment("CODEX_SUDO_TARGET_UID"))
+    try:
+        user = pwd.getpwuid(uid).pw_name
+    except KeyError:
+        user = f"UID {uid}"
     gate = PrivilegeGate(
         reason=required_environment("CODEX_SUDO_REASON"),
         command=required_environment("CODEX_SUDO_COMMAND"),
         hostname=socket.gethostname(),
+        user=user,
+        host_session=os.environ.get("CODEX_SUDO_HOST_SESSION") == "1",
     )
     password = gate.run()
     if password is None:

@@ -36,17 +36,6 @@ def validate(mode: Mode, reason: str, args: list[str]) -> None:
 
 def approve(mode: Mode, reason: str, args: list[str]) -> int:
     validate(mode, reason, args)
-    title, scope = {
-        Mode.ROOT: ("Run as root", "Approve one command."),
-        Mode.USER: (
-            "Run as desktop user",
-            "Approve one command without root privileges.",
-        ),
-        Mode.HOST: (
-            "Start a HOST session",
-            "All commands in this session can access your desktop.",
-        ),
-    }[mode]
     # Keep the receipt off the shared runtime mounts. Even a NOPASSWD rule
     # must not turn a request into unattended execution.
     with tempfile.TemporaryDirectory(dir=RUNTIME, prefix="approval-") as private:
@@ -56,8 +45,9 @@ def approve(mode: Mode, reason: str, args: list[str]) -> int:
         )
         env = os.environ | {
             "SUDO_ASKPASS": str(ASKPASS),
-            "CODEX_SUDO_ACTION": title,
-            "CODEX_SUDO_SCOPE": scope,
+            # For desktop commands and HOST sessions sudo only checks attendance.
+            "CODEX_SUDO_TARGET_UID": "0" if mode is Mode.ROOT else str(os.geteuid()),
+            "CODEX_SUDO_HOST_SESSION": "1" if mode is Mode.HOST else "0",
             "CODEX_SUDO_REASON": reason,
             "CODEX_SUDO_COMMAND": display,
             "CODEX_SUDO_ATTENDANCE": str(receipt),

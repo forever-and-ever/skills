@@ -224,7 +224,8 @@ fi
 askpass=${script%/*}/codex-sudo-askpass
 [[ -x $askpass ]] || die "askpass helper is not executable: $askpass"
 
-unset CODEX_SUDO_ACTION CODEX_SUDO_SCOPE CODEX_SUDO_ATTENDANCE
+unset CODEX_SUDO_HOST_SESSION CODEX_SUDO_ATTENDANCE
+export CODEX_SUDO_TARGET_UID=0
 printf -v command_display '%q ' "$@"
 export CODEX_SUDO_COMMAND=${command_display% }
 export CODEX_SUDO_REASON=$reason
