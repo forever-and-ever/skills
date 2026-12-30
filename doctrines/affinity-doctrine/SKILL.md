@@ -54,7 +54,8 @@ shows both. Do not stop the levy to expedite your own experiments.
   `CpuSpecList` names the Slurm abstract CPUs (hwloc logical PU indexes) outside
   the eligible pool, `RealMemory` equals the pool slice, and `MemSpecLimit`
   reserves the daemons' share of it.
-- **Admission** (`job_submit.lua`): UID 1000 only; benchmark reserves one physical
+- **Admission** (`job_submit.lua`): the operator and enrolled lands only.
+  Benchmark reserves one physical
   core per worker, timing one complete eligible L3 per worker; one executing
   sibling per worker. Worker capacity follows the partition's granularity.
   Job memory by `--mem`, at most `BENCHMARK_MEMORY_MIB`; no whole-node
@@ -86,7 +87,18 @@ every other mask and budget from it. Drain running jobs before a policy cutover.
 
 ## Experiments
 
-Submit ready commands through `cpu-queue` or native Slurm. In the default
+In a land, use `land-queue run -- COMMAND` or `land-queue submit -- COMMAND`.
+Check a job with `land-queue status ID`. Use `land-queue wait ID` to replay
+its output or `land-queue cancel ID` to stop it.
+Disconnecting does not cancel the job. Check its status before retrying.
+
+Run from the land's home or data tree. Prepare inputs first: jobs see live
+files, a clean environment and no external network. Put resource options
+before `--`. Request `--workers N` for N copies of the command and
+`--cpus-per-task C` for C threads per copy. Timing ranks are single-threaded.
+
+The native examples below are for desktop submissions. Use `cpu-queue` or
+native Slurm there. In the default
 `benchmark` partition, request one physical core per actual concurrent worker
 (`--ntasks`, one CPU per task), at most the whole pool; both siblings are reserved
 against other jobs. The default worker
