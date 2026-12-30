@@ -132,6 +132,7 @@ recover_local_graphics() {
 }
 
 reason=
+review_stdin=no
 prompt_display=
 mode=root
 bridged=no
@@ -158,6 +159,10 @@ while (($#)); do
             prompt_display=${1#*=}
             shift
             ;;
+        --review-stdin)
+            review_stdin=yes
+            shift
+            ;;
         --reason)
             (($# >= 2)) || die '--reason requires a value'
             reason=$2
@@ -181,7 +186,11 @@ while (($#)); do
     esac
 done
 
-[[ $reason =~ [^[:space:]] ]] || die 'a concrete, nonempty reason is required'
+if [[ $review_stdin == yes ]]; then
+    [[ $bridged == yes && $mode != host && -z $reason ]] || die 'invalid bridge request'
+else
+    [[ $reason =~ [^[:space:]] ]] || die 'a concrete, nonempty reason is required'
+fi
 (($#)) || die 'a command is required after --'
 
 script=$(readlink -f -- "${BASH_SOURCE[0]}")
@@ -218,6 +227,9 @@ else
 fi
 [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]] || die 'no graphical session is available'
 
+if [[ $review_stdin == yes ]]; then
+    exec /usr/bin/python3 -ISB "$bridge" bridge-review "$mode" "$@"
+fi
 if [[ $mode != root || $bridged == yes ]]; then
     exec /usr/bin/python3 -ISB "$bridge" direct "$mode" "$reason" "$@"
 fi

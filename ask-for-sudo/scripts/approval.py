@@ -136,6 +136,13 @@ def request(mode: Mode, reason: str, args: list[str]) -> int:
             output.flush()
 
 
+def read_review() -> str:
+    data = sys.stdin.buffer.read(LIMIT + 1)
+    if len(data) > LIMIT:
+        raise ValueError("approval request too large")
+    return data.decode("utf-8")
+
+
 def serve(peer: socket.socket) -> int:
     check_user(peer)
     peer.settimeout(10)
@@ -149,6 +156,14 @@ def serve(peer: socket.socket) -> int:
     validate(mode, reason, args)
     # Don't inherit the connection as command stdin, accept a client-chosen
     # environment or pass descriptors. The socket unit owns the entire job.
+    # Unit text can contain private settings. Never put it in the process list.
+    with tempfile.TemporaryFile(dir=RUNTIME) as review:
+        review.write(reason.encode())
+        review.seek(0)
+        return relay(peer, mode, args, review.fileno())
+
+
+def relay(peer: socket.socket, mode: Mode, args: list[str], review: int) -> int:
     with (
         selectors.DefaultSelector() as streams,
         subprocess.Popen(
@@ -156,13 +171,12 @@ def serve(peer: socket.socket) -> int:
                 str(ASKPASS.with_name("codex-sudo")),
                 "--from-bridge",
                 *(["--as-user"] if mode is Mode.USER else []),
-                "--reason",
-                reason,
+                "--review-stdin",
                 "--",
                 *args,
             ],
             cwd=Path.home(),
-            stdin=subprocess.DEVNULL,
+            stdin=review,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         ) as process,
@@ -191,6 +205,13 @@ def main(argv: list[str]) -> int:
         case ["serve"]:
             with socket.socket(fileno=0) as peer:
                 return serve(peer)
+        case ["request-review", *args]:
+            return request(Mode.USER, read_review(), args)
+        case ["bridge-review", intent, *args]:
+            mode = Mode(intent)
+            if mode is Mode.HOST:
+                raise PermissionError("host admission is never a bridge operation")
+            return approve(mode, read_review(), args)
         case ["request", intent, reason, *args]:
             return request(Mode(intent), reason, args)
         case ["direct", intent, reason, *args]:
