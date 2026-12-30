@@ -26,8 +26,10 @@ class Mode(enum.StrEnum):
 
 
 def validate(mode: Mode, reason: str, args: list[str]) -> None:
-    if not reason.strip() or not reason.isprintable():
-        raise ValueError("give a single-line reason")
+    # A desktop install shows the unit text above the separate command field.
+    lines = reason.split("\n") if mode is Mode.USER else [reason]
+    if not reason.strip() or not all(line.isprintable() for line in lines):
+        raise ValueError("give a printable reason")
     if not args or not args[0].startswith("/") or any("\0" in arg for arg in args):
         raise ValueError("use an absolute executable path")
     if mode is Mode.HOST and args != ["/usr/bin/true"]:
